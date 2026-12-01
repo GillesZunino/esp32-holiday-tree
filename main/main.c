@@ -131,7 +131,9 @@ void app_main(void) {
         effect = !effect;
 
         // Dispatch GPIO events - If a GPIO event is received, the handler will execute on this task
-        ESP_ERROR_CHECK(gpio_events_queue_dispatch(pdMS_TO_TICKS(20000)));
+        // ESP_ERR_TIMEOUT means 'no event to dispatch within the given timeout'
+        err = gpio_events_queue_dispatch(pdMS_TO_TICKS(20000));
+        ESP_ERROR_CHECK(err == ESP_ERR_TIMEOUT ? ESP_OK : err);
 
         ESP_ERROR_CHECK(stop_led_effect());
     } while (true);
