@@ -13,9 +13,9 @@ extern "C" {
 #endif
 
 
-typedef struct bt_device_configuration {
+typedef struct __attribute__ ((__packed__)) bt_device_configuration {
     uint8_t volume;
-} __attribute__ ((__packed__)) bt_device_configuration_t;
+} bt_device_configuration_t;
 
 
 #ifdef __cplusplus

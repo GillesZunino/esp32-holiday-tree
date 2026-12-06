@@ -14,10 +14,10 @@
 
 
 // Wrap the effective configuration with the version number to facilitate build to build upgrades
-typedef struct bt_device_configuration_blob {
+typedef struct __attribute__ ((__packed__)) {
     uint16_t version;
     bt_device_configuration_t configuration;
-} __attribute__ ((__packed__)) bt_device_configuration_blob_t;
+} bt_device_configuration_blob_t;
 
 
 // NVS namespace for Bluetooth devices preferences
