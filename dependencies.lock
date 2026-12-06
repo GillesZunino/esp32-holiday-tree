@@ -1,20 +1,45 @@
 dependencies:
-  espressif/led_strip:
-    component_hash: 28621486f77229aaf81c71f5e15d6fbf36c2949cf11094e07090593e659e7639
+  espressif/button:
+    component_hash: 26345e8700d3c6435925f9a8f246d224f9c1b99f937c243fe400844eec514b4a
     dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
     - name: idf
       require: private
-      version: '>=5.0'
+      version: '>=4.0'
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 3.0.3
+    version: 4.2.3
+  espressif/cmake_utilities:
+    component_hash: afc935d5a93cda71ce3223b817de128d07484439d585e6fe613bde820e17f36a
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.1'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.4.1
+  espressif/led_strip:
+    component_hash: 027f68f2b57b0dca1d68dff6cc1139d9093825aa808c2bc3ca42bb2ce530fce9
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.2'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 3.1.1
   idf:
     source:
       type: idf
     version: 6.1.1
 direct_dependencies:
+- espressif/button
 - espressif/led_strip
-manifest_hash: 91ac665e8720813424d29309184e279e16534b460280679f62653d4c7ec84daa
+manifest_hash: a52e8b73ec228ccf17424265b7146c10222141a2e85ba98a3683ba72554a9d4d
 target: esp32
 version: 3.0.0

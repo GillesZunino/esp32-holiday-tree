@@ -1,5 +1,4 @@
 set(srcs
-        "gpio/gpio_init.c"
         "button/button_init.c"
 
         "bt/bt_init.c"

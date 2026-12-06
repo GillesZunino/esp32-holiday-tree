@@ -4,4 +4,6 @@
 
 dependencies:
   # https://components.espressif.com/components/espressif/led_strip
-  espressif/led_strip: "3.0.3"
+  espressif/led_strip: 3.1.1
+  # https://components.espressif.com/components/espressif/button
+  espressif/button: 4.2.3

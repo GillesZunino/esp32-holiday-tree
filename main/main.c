@@ -5,7 +5,6 @@
 #include "sdkconfig.h"
 
 #include <freertos/FreeRTOS.h>
-#include <freertos/task.h>
 
 
 #include <esp_log.h>
@@ -15,8 +14,6 @@
 
 #include "compile_options.h"
 
-#include "gpio/gpio_init.h"
-
 #include "button/button_init.h"
 
 #include "leds_animator/led_init.h"
@@ -24,7 +21,6 @@
 
 #include "led_effects/progressive_reveal_effect.h"
 #include "led_effects/bluetooth_pairing_effect.h"
-
 
 #include "bt/bt_init.h"
 
@@ -71,12 +67,6 @@ led_effect_handle_t progressive_reveal_effect_handle;
 led_effect_handle_t bluetooth_pairing_effect_handle;
 
 
-static void on_momentary_button_pressed(void) {
-    ESP_LOGI(MainTag, "on_momentary_button_pressed() Button pressed");
-    // Currently no action
-}
-
-
 
 static esp_err_t start_bluetooth_pairing_led_effect() {
     return start_led_string_effect(bluetooth_pairing_effect_handle, NULL);
@@ -88,6 +78,28 @@ static esp_err_t start_progressive_reveal_led_effect() {
 
 static esp_err_t stop_led_effect() {
     return stop_current_led_string_effect();
+}
+
+
+
+static void on_momentary_button_pressed(void *arg, void *usrData) {
+    button_handle_t pairing_btn_handle = (button_handle_t) arg;
+    button_event_t btn_event = iot_button_get_event(pairing_btn_handle);
+
+    switch (btn_event) {
+        case BUTTON_LONG_PRESS_UP:
+            // TODO: Trigger pairing mode if possible
+        break;
+
+        case BUTTON_MULTIPLE_CLICK:
+            // TODO: trigger_factory_reset();
+        break;
+
+        default:
+            // TODO: Disable this in non debug mode
+            ESP_LOGI(MainTag, "on_momentary_button_pressed() Unknown button event -> %s", iot_button_get_event_str(btn_event));
+        break;
+    }
 }
 
 
@@ -104,11 +116,8 @@ void app_main(void) {
     }
     ESP_ERROR_CHECK(err);
 
-    // Configure GPIO pin interrupts
-    ESP_ERROR_CHECK(configure_gpio_isr_dispatcher());
-
     // Configure tree momentary button
-    ESP_ERROR_CHECK(configure_momentary_button(ButtonGPIONum, &on_momentary_button_pressed));
+    ESP_ERROR_CHECK(configure_momentary_button(ButtonGPIONum, &on_momentary_button_pressed, NULL));
 
     // Configure tree lights
     ESP_ERROR_CHECK(configure_led_string(LedDataGPIONum, LedSwitchGPIONum));
@@ -130,10 +139,7 @@ void app_main(void) {
         }
         effect = !effect;
 
-        // Dispatch GPIO events - If a GPIO event is received, the handler will execute on this task
-        // ESP_ERR_TIMEOUT means 'no event to dispatch within the given timeout'
-        err = gpio_events_queue_dispatch(pdMS_TO_TICKS(20000));
-        ESP_ERROR_CHECK(err == ESP_ERR_TIMEOUT ? ESP_OK : err);
+        vTaskDelay(pdMS_TO_TICKS(20000));
 
         ESP_ERROR_CHECK(stop_led_effect());
     } while (true);
