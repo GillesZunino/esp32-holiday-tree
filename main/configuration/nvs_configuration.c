@@ -40,3 +40,27 @@ esp_err_t nvs_set_configuration(const char namespace[NVS_NS_NAME_MAX_SIZE], cons
     
     return err;
 }
+
+esp_err_t nvs_count_configurations(const char namespace[NVS_NS_NAME_MAX_SIZE], size_t* count) {
+    ESP_RETURN_ON_FALSE(count != NULL, ESP_ERR_INVALID_ARG, NvsLogTag, "nvs_count_configurations() - count cannot be NULL");
+
+    *count = 0;
+
+    nvs_iterator_t it = NULL;
+    size_t entries_iterated = 0;
+    esp_err_t ret = nvs_entry_find(NVS_DEFAULT_PART_NAME, namespace, NVS_TYPE_BLOB, &it);
+    while (ret == ESP_OK) {
+        nvs_entry_info_t info;
+        ret = nvs_entry_info(it, &info);
+        entries_iterated++;
+        ret = nvs_entry_next(&it);
+    }
+    nvs_release_iterator(it);
+
+    ret = ret == ESP_ERR_NVS_NOT_FOUND ? ESP_OK : ret;
+    if (ret == ESP_OK) {
+        *count = entries_iterated;
+    }
+
+    return ret;
+}
