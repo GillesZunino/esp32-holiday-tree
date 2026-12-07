@@ -122,7 +122,7 @@ esp_err_t start_led_string_effect(led_effect_handle_t handle, void* context) {
 }
 
 esp_err_t stop_current_led_string_effect(void) {
-    ESP_RETURN_ON_FALSE(s_current_led_effect_handle != NULL, ESP_ERR_INVALID_ARG, LedStringTag, "No currently running LED effect");
+    ESP_RETURN_ON_FALSE(s_current_led_effect_handle != NULL, ESP_ERR_INVALID_STATE, LedStringTag, "No currently running LED effect");
 
     return stop_led_string_effect(s_current_led_effect_handle);
 }
