@@ -12,6 +12,10 @@
 static const char* ButtonTag = "button";
 
 
+// Press the button for 5s or longer to trigger pairing mode
+static uint16_t PairingLongPressTimeMs = 5 * 1000;
+
+
 static button_handle_t s_pairing_btn = NULL;
 
 
@@ -20,8 +24,8 @@ esp_err_t configure_momentary_button(gpio_num_t buttonGpio, button_cb_t fn, void
     ESP_RETURN_ON_FALSE(fn != NULL, ESP_ERR_INVALID_ARG, ButtonTag, "NULL button handler 'fn'");
 
     const button_config_t pairing_btn_cfg = {
-        .long_press_time = BUTTON_LONG_PRESS_TIME_MS,
-        .short_press_time = BUTTON_SHORT_PRESS_TIME_MS
+        .long_press_time = 0,
+        .short_press_time = 350
     };
     const button_gpio_config_t pairing_btn_gpio_cfg = {
         .gpio_num = buttonGpio,
@@ -30,7 +34,7 @@ esp_err_t configure_momentary_button(gpio_num_t buttonGpio, button_cb_t fn, void
         .enable_power_save = false
     };
 
-    // Create a GPIO button on the given GPIO pin
+    // Create a GPIO button on the given GPIO pin - It needs to support pull up / pull down
     esp_err_t ret = ESP_OK;
     button_handle_t staging_btn_handle = NULL;
     ESP_GOTO_ON_ERROR(iot_button_new_gpio_device(&pairing_btn_cfg, &pairing_btn_gpio_cfg, &staging_btn_handle), cleanup, ButtonTag, "iot_button_new_gpio_device() failed");
@@ -42,14 +46,10 @@ esp_err_t configure_momentary_button(gpio_num_t buttonGpio, button_cb_t fn, void
     // - n Clicks                   -> Factory Reset
     //
     button_event_args_t pairing_btn_long_press = {
-        .long_press.press_time = 5 * 1000
+        .long_press.press_time = PairingLongPressTimeMs
     };
-    ESP_GOTO_ON_ERROR(iot_button_register_cb(staging_btn_handle, BUTTON_LONG_PRESS_UP, &pairing_btn_long_press, fn, usrData), cleanup, ButtonTag, "iot_button_register_cb(BUTTON_LONG_PRESS_UP) failed");
-    
-    button_event_args_t pairing_btn_multiple_clicks = {
-        .multiple_clicks.clicks = 5
-    };
-    ESP_GOTO_ON_ERROR(iot_button_register_cb(staging_btn_handle, BUTTON_MULTIPLE_CLICK, &pairing_btn_multiple_clicks, fn, usrData), cleanup, ButtonTag, "iot_button_register_cb(BUTTON_MULTIPLE_CLICK) failed");
+    ESP_GOTO_ON_ERROR(iot_button_register_cb(staging_btn_handle, BUTTON_LONG_PRESS_START,  &pairing_btn_long_press, fn, usrData), cleanup, ButtonTag, "iot_button_register_cb(BUTTON_LONG_PRESS_START) failed");
+    ESP_GOTO_ON_ERROR(iot_button_register_cb(staging_btn_handle, BUTTON_PRESS_UP, NULL, fn, usrData), cleanup, ButtonTag, "iot_button_register_cb(BUTTON_PRESS_UP) failed");
     
     // Capture button handle on success
     s_pairing_btn = staging_btn_handle;
