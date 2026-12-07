@@ -18,16 +18,16 @@
 static const char* BtGapTag = "bt_gap";
 
 
-static void bt_gap_callback(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t* rawParams);
+static void gap_callback(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t* rawParams);
 
 
 esp_err_t setup_gap_profile() {
     // Register GAP callback - This is currently only used to receive connection status
-    ESP_RETURN_ON_ERROR(esp_bt_gap_register_callback(bt_gap_callback), BtGapTag, "esp_bt_gap_register_callback() failed");
+    ESP_RETURN_ON_ERROR(esp_bt_gap_register_callback(gap_callback), BtGapTag, "esp_bt_gap_register_callback() failed");
     return ESP_OK;
 }
 
-static void bt_gap_callback(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t* rawParams) {
+static void gap_callback(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t* rawParams) {
     const esp_bt_gap_cb_param_t* const params = (const esp_bt_gap_cb_param_t* const) rawParams;
     switch (event) {
         case ESP_BT_GAP_AUTH_CMPL_EVT: {
@@ -116,7 +116,7 @@ static void bt_gap_callback(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t* 
         break;
 
         default: {
-            ESP_LOGW(BtGapTag, "bt_gap_callback() received unknown event '%" PRId32 "'", (int32_t) event);
+            ESP_LOGW(BtGapTag, "gap_callback() received unknown event '%" PRId32 "'", (int32_t) event);
             break;
         }
     }
