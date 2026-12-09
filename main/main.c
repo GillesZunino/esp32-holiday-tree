@@ -82,22 +82,28 @@ static esp_err_t stop_led_effect() {
 
 
 
-static void on_momentary_button_pressed(void *arg, void *usrData) {
+static void on_momentary_button_pressed(void *arg, [[maybe_unused]] void *usrData) {
     button_handle_t pairing_btn_handle = (button_handle_t) arg;
     button_event_t btn_event = iot_button_get_event(pairing_btn_handle);
 
     switch (btn_event) {
-        case BUTTON_LONG_PRESS_UP:
+        case BUTTON_LONG_PRESS_START:
             // TODO: Trigger pairing mode if possible
+            stop_led_effect();
+            start_bluetooth_pairing_led_effect();
         break;
 
-        case BUTTON_MULTIPLE_CLICK:
-            // TODO: trigger_factory_reset();
+        case BUTTON_PRESS_UP:
+            if (iot_button_get_repeat(pairing_btn_handle) >= 5) {
+                // TODO: trigger_factory_reset();
+                stop_led_effect();
+                start_progressive_reveal_led_effect();
+            }
         break;
 
         default:
             // TODO: Disable this in non debug mode
-            ESP_LOGI(MainTag, "on_momentary_button_pressed() Unknown button event -> %s", iot_button_get_event_str(btn_event));
+            ESP_LOGE(MainTag, "on_momentary_button_pressed() Unknown button event -> %s", iot_button_get_event_str(btn_event));
         break;
     }
 }
@@ -129,19 +135,8 @@ void app_main(void) {
     // Configure Bluetooth Classic and start AVRC+A2DP profile for tree sound player
     ESP_ERROR_CHECK(configure_bluetooth());
 
-    bool effect = false;
-
     do {
-        if (effect) {
-            ESP_ERROR_CHECK(start_progressive_reveal_led_effect());
-        } else {
-            ESP_ERROR_CHECK(start_bluetooth_pairing_led_effect());
-        }
-        effect = !effect;
-
         vTaskDelay(pdMS_TO_TICKS(20000));
-
-        ESP_ERROR_CHECK(stop_led_effect());
     } while (true);
 
     //
