@@ -1,10 +1,29 @@
 {
   "C_Cpp.intelliSenseEngine": "default",
 
-  "cmake.configureOnEdit": false,
   "cmake.configureOnOpen": false,
+  "cmake.configureOnEdit": false,
+  "cmake.automaticReconfigure": false,
+  "cmake.autoSelectActiveFolder": false,
+
+  // Hide cmake build, launch, and debug options in the status bar
+  "cmake.options.advanced": {
+      "build": {
+        "statusBarVisibility": "inherit",
+        "inheritDefault": "hidden"
+      },
+      "launch": {
+        "statusBarVisibility": "inherit",
+        "inheritDefault": "hidden"
+      },
+      "debug": {
+        "statusBarVisibility": "inherit",
+        "inheritDefault": "hidden"
+      }
+  },
   
   "idf.telemetry": false,
+  "idf.extensionActivationMode": "always",
   "idf.showOnboardingOnInit": false,
 
   // clangd configuration
