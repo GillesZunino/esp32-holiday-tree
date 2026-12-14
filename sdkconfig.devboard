@@ -3,5 +3,5 @@
 # -----------------------------------------------------------------------------------
 
 # Target development board (devboard)
-CONFIG_HOLIDAYTREE_HARDWARE_PRODUCTION=
+CONFIG_HOLIDAYTREE_HARDWARE_PRODUCTION=n
 CONFIG_HOLIDAYTREE_HARDWARE_DEVELOPMENT=y

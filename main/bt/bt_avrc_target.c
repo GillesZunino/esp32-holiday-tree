@@ -104,7 +104,7 @@ static void avrc_target_event_handler(uint16_t event, void* rawParams) {
 #if CONFIG_HOLIDAYTREE_BT_AVR_TG_LOG
             ESP_LOGI(BtAvrcTargetTag, "[TG] ESP_AVRC_RN_VOLUME_CHANGE -> INTERIM response with AVRC volume '%" PRIu8 "'", rnParam.volume);
 #endif
-                    esp_err_t err = esp_avrc_tg_send_rn_rsp(ESP_AVRC_RN_VOLUME_CHANGE, ESP_AVRC_RN_RSP_INTERIM, &rnParam);
+                    esp_err_t err = esp_avrc_tg_send_rn_rsp_by_handle(s_avrc_target_a2dp_connection_handle, ESP_AVRC_RN_VOLUME_CHANGE, ESP_AVRC_RN_RSP_INTERIM, &rnParam);
                     if (err !=ESP_OK) {
                         ESP_LOGE(BtAvrcTargetTag, "[TG] ESP_AVRC_RN_VOLUME_CHANGE -> esp_avrc_tg_send_rn_rsp(ESP_AVRC_RN_VOLUME_CHANGE, ESP_AVRC_RN_RSP_INTERIM) failed (%" PRId32 ")", (int32_t) err);
                     }

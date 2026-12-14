@@ -36,6 +36,9 @@ static const uint32_t NotificationTrackChangeIntervalInSeconds = 1;
 // Stores notification capabilities of the Controller sending us audio via A2DP
 static esp_avrc_rn_evt_cap_mask_t s_avrc_peer_notifications_capabilities = {0};
 
+// The current A2DP connection handle
+static esp_a2d_conn_hdl_t s_avrc_controller_a2dp_connection_handle = ESP_A2D_INVALID_CONN_HDL;
+
 
 static void avrc_controller_event_handler(uint16_t event, void* rawParam);
 static esp_err_t handle_controller_notification_event(uint8_t event, esp_avrc_rn_param_t *params);
@@ -100,10 +103,13 @@ static void avrc_controller_event_handler(uint16_t event, void* rawParam) {
             ESP_LOGI(BtAvrcControllerTag, "[CT] ESP_AVRC_CT_CONNECTION_STATE_EVT %s remote [%s]",
                     params->conn_stat.connected ? "connected to" : "disconnected from", get_bda_string(params->conn_stat.remote_bda, bdaStr));
 #endif
+            // Capture / Reset A2DP connection handle
+            s_avrc_controller_a2dp_connection_handle = params->conn_stat.connected ? params->conn_stat.conn_hdl : ESP_A2D_INVALID_CONN_HDL;
+
             // When connected, retrieve remote AVRC TG supported notification events so we can subscribe to notifications (play, pause ...)
             s_avrc_peer_notifications_capabilities.bits = 0;
             if (params->conn_stat.connected) {
-                if (esp_avrc_ct_send_get_rn_capabilities_cmd(CommandGetCapabilitiesTransactionLabel) != ESP_OK) {
+                if (esp_avrc_ct_send_get_rn_capabilities_cmd_by_handle(s_avrc_controller_a2dp_connection_handle, CommandGetCapabilitiesTransactionLabel) != ESP_OK) {
                     ESP_LOGE(BtAvrcControllerTag, "[CT] ESP_AVRC_CT_CONNECTION_STATE_EVT failed in esp_avrc_ct_send_get_rn_capabilities_cmd()");
                 }
             }
@@ -220,7 +226,7 @@ static esp_err_t handle_controller_notification_event(uint8_t event, esp_avrc_rn
 #if CONFIG_HOLIDAYTREE_BT_AVR_CT_LOG
             ESP_LOGI(BtAvrcControllerTag, "[CT] [NOTIFY] ESP_AVRC_RN_TRACK_CHANGE");
 #endif
-            esp_err_t send_err = esp_avrc_ct_send_metadata_cmd(CommandGetMetadataTransactionLabel, ESP_AVRC_MD_ATTR_TITLE | ESP_AVRC_MD_ATTR_ARTIST | ESP_AVRC_MD_ATTR_ALBUM | ESP_AVRC_MD_ATTR_GENRE);
+            esp_err_t send_err = esp_avrc_ct_send_metadata_cmd_by_handle(s_avrc_controller_a2dp_connection_handle, CommandGetMetadataTransactionLabel, ESP_AVRC_MD_ATTR_TITLE | ESP_AVRC_MD_ATTR_ARTIST | ESP_AVRC_MD_ATTR_ALBUM | ESP_AVRC_MD_ATTR_GENRE);
             esp_err_t register_err = register_for_notification(ESP_AVRC_RN_TRACK_CHANGE, NotificationTrackChangeTransactionLabel);
             return send_err == ESP_OK ? register_err : send_err;
         }
@@ -252,7 +258,7 @@ static esp_err_t register_for_notification(esp_avrc_rn_event_ids_t eventToRegist
 
 static esp_err_t register_for_notification_with_parameter(esp_avrc_rn_event_ids_t eventToRegisterFor, uint8_t transactionLabel, uint32_t eventParameter) {
     if (esp_avrc_rn_evt_bit_mask_operation(ESP_AVRC_BIT_MASK_OP_TEST, &s_avrc_peer_notifications_capabilities, eventToRegisterFor)) {
-        return esp_avrc_ct_send_register_notification_cmd(transactionLabel, eventToRegisterFor, eventParameter);
+        return esp_avrc_ct_send_register_notification_cmd_by_handle(s_avrc_controller_a2dp_connection_handle, transactionLabel, eventToRegisterFor, eventParameter);
     }
 
     return ESP_OK;
