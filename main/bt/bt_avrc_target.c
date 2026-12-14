@@ -22,6 +22,10 @@
 static const char* BtAvrcTargetTag = "bt_avrc_tg";
 
 
+// The current A2DP connection handle
+static esp_a2d_conn_hdl_t s_avrc_target_a2dp_connection_handle = ESP_A2D_INVALID_CONN_HDL;
+
+
 
 static void avrc_target_event_handler(uint16_t event, void* rawParams);
 
@@ -44,6 +48,7 @@ static void avrc_target_event_handler(uint16_t event, void* rawParams) {
                     params->conn_stat.connected ? "connected to" : "disconnected from", get_bda_string(params->conn_stat.remote_bda, bdaStr));
 #endif
             if (params->conn_stat.connected) {
+                s_avrc_target_a2dp_connection_handle = params->conn_stat.conn_hdl;
                 esp_err_t err = bt_device_manager_device_connected(&params->conn_stat);
                 if (err != ESP_OK) {
                     ESP_LOGE(BtAvrcTargetTag, "[TG] bt_device_manager_device_connected() failed with %" PRId32, (int32_t) err);
@@ -53,6 +58,7 @@ static void avrc_target_event_handler(uint16_t event, void* rawParams) {
                 if (err != ESP_OK) {
                     ESP_LOGE(BtAvrcTargetTag, "[TG] bt_device_manager_device_disconnected() failed with %" PRId32, (int32_t) err);
                 }
+                s_avrc_target_a2dp_connection_handle = ESP_A2D_INVALID_CONN_HDL;
             }
         }
         break;
