@@ -122,9 +122,6 @@ void app_main(void) {
     }
     ESP_ERROR_CHECK(err);
 
-    // Configure tree momentary button
-    ESP_ERROR_CHECK(configure_momentary_button(ButtonGPIONum, &on_momentary_button_pressed, NULL));
-
     // Configure tree lights
     ESP_ERROR_CHECK(configure_led_string(LedDataGPIONum, LedSwitchGPIONum));
 
@@ -134,6 +131,9 @@ void app_main(void) {
 
     // Configure Bluetooth Classic and start AVRC+A2DP profile for tree sound player
     ESP_ERROR_CHECK(configure_bluetooth());
+
+    // Configure tree momentary button
+    ESP_ERROR_CHECK(configure_momentary_button(ButtonGPIONum, &on_momentary_button_pressed, NULL));
 
     do {
         vTaskDelay(pdMS_TO_TICKS(20000));
