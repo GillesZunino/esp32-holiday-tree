@@ -68,16 +68,23 @@ led_effect_handle_t bluetooth_pairing_effect_handle;
 
 
 
+inline static void stop_led_effect() {
+    [[maybe_unused]] esp_err_t err =  stop_current_led_string_effect();
+#if CONFIG_HOLIDAYTREE_LEDS_LOG
+    if (err != ESP_OK) {
+        ESP_LOGE(MainTag, "stop_current_led_string_effect() failed");
+    }
+#endif
+}
+
 static esp_err_t start_bluetooth_pairing_led_effect() {
+    stop_led_effect();
     return start_led_string_effect(bluetooth_pairing_effect_handle, NULL);
 }
 
 static esp_err_t start_progressive_reveal_led_effect() {
+    stop_led_effect();
     return start_led_string_effect(progressive_reveal_effect_handle, NULL);
-}
-
-static esp_err_t stop_led_effect() {
-    return stop_current_led_string_effect();
 }
 
 
@@ -89,14 +96,12 @@ static void on_momentary_button_pressed(void *arg, [[maybe_unused]] void *usrDat
     switch (btn_event) {
         case BUTTON_LONG_PRESS_START:
             // TODO: Trigger pairing mode if possible
-            stop_led_effect();
             start_bluetooth_pairing_led_effect();
         break;
 
         case BUTTON_PRESS_UP:
             if (iot_button_get_repeat(pairing_btn_handle) >= 5) {
                 // TODO: trigger_factory_reset();
-                stop_led_effect();
                 start_progressive_reveal_led_effect();
             }
         break;

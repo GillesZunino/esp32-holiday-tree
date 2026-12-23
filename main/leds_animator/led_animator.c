@@ -122,9 +122,16 @@ esp_err_t start_led_string_effect(led_effect_handle_t handle, void* context) {
 }
 
 esp_err_t stop_current_led_string_effect(void) {
-    ESP_RETURN_ON_FALSE(s_current_led_effect_handle != NULL, ESP_ERR_INVALID_STATE, LedStringTag, "No currently running LED effect");
+    esp_err_t err = s_current_led_effect_handle != NULL ? ESP_OK : ESP_ERR_INVALID_STATE;
+    if (err == ESP_OK) {
+        err = stop_led_string_effect(s_current_led_effect_handle);
+    } else {
+#if CONFIG_HOLIDAYTREE_LEDS_LOG
+    ESP_LOGE(LedStringTag, "No currently running LED effect");
+#endif
+    }
 
-    return stop_led_string_effect(s_current_led_effect_handle);
+    return err;
 }
 
 
